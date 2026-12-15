@@ -2,9 +2,13 @@ import _db from "../../../lib/utils/db";
 import QuoteModel from "../../../../models/quote.model";
 import { NextResponse } from 'next/server';
 
+import { requireAdmin } from "../../../lib/utils/auth";
 _db();
 
-export async function GET() {
+export async function GET(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const quotes = await QuoteModel.find().sort({ createdAt: -1 }).lean();
     return NextResponse.json(quotes);
@@ -44,6 +48,9 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
 

@@ -3,6 +3,7 @@ import _db from "../../../lib/utils/db";
 import ECTestimonialModel from "../../../../models/ECTestimonial.model";
 import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 const DIR = "ec-testimonials";
@@ -20,6 +21,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { avatarBase64, ...body } = await request.json();
     if (avatarBase64) {
@@ -38,6 +42,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id, avatarBase64, ...updateData } = await request.json();
     if (avatarBase64) {
@@ -59,6 +66,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     const toDelete = await ECTestimonialModel.findById(_id);
@@ -76,6 +86,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { testimonials } = await request.json();
     const updatePromises = testimonials.map((t) =>

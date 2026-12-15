@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import _db from "../../../lib/utils/db";
 import CenterModel from "../../../../models/Center.model";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function GET() {
@@ -14,6 +15,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const newCenter = new CenterModel(body);
@@ -26,6 +30,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id, ...updateData } = await request.json();
     const updatedCenter = await CenterModel.findByIdAndUpdate(_id, updateData, { new: true, runValidators: true }).populate('partnerId');
@@ -39,6 +46,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     const deletedCenter = await CenterModel.findByIdAndDelete(_id);

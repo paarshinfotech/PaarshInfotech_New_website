@@ -2,9 +2,13 @@ import { NextResponse } from 'next/server';
 import _db from '../../../../lib/utils/db';
 import Registration from '../../../../../models/Registration.model';
 
+import { requireAdmin } from "../../../../lib/utils/auth";
 await _db();
 
 export async function DELETE(request, { params }) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await params;
 
@@ -43,6 +47,9 @@ export async function DELETE(request, { params }) {
 }
 
 export async function GET(request, { params }) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await params;
 
@@ -80,6 +87,9 @@ export async function GET(request, { params }) {
 }
 
 export async function PATCH(request, { params }) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await params;
 

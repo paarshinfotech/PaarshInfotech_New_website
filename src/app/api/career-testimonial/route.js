@@ -3,6 +3,7 @@ import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 import CareerTestimonialModel from "../../../../models/CareerTestimonial.model";
 import { NextResponse } from "next/server";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 _db();
 
 const CAREER_DIR = "career-testimonials";
@@ -18,6 +19,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { avatarBase64, ...rest } = data;
@@ -36,6 +40,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id, avatarBase64, ...rest } = data;
@@ -60,6 +67,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     if (!_id) return NextResponse.json({ success: false, error: "ID is required" }, { status: 400 });
@@ -75,6 +85,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { testimonials } = await request.json();
     if (!testimonials || !Array.isArray(testimonials)) {

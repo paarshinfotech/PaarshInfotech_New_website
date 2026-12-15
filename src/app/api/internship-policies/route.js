@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import _db from '../../../lib/utils/db';
 import InternshipPolicy from '../../../../models/InternshipPolicy.model';
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function GET(request) {
@@ -25,6 +26,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const { type, content } = body;
@@ -51,6 +55,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const { type, content } = body;

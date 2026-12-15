@@ -2,6 +2,7 @@ import _db from "../../../lib/utils/db";
 import TeamMemberModel from "../../../../models/TeamMember.model";
 import TeamCategoryModel from "../../../../models/TeamCategory.model";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 // Establish MongoDB connection once at startup
 _db();
 
@@ -22,6 +23,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { name, categoryId, avatar, published } = data;
@@ -84,6 +88,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id, name, categoryId, avatar, published } = data;
@@ -150,6 +157,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
 
@@ -183,6 +193,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { members } = await request.json();
 

@@ -1,55 +1,43 @@
-
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-
-const AUTH_TOKEN_KEY = 'admin_auth_token';
-
-interface AuthToken {
-  token: string;
-  expiresAt: number;
-}
 
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const checkAuth = useCallback(() => {
+  const checkAuth = useCallback(async () => {
     setIsLoading(true);
     try {
-      const tokenString = localStorage.getItem(AUTH_TOKEN_KEY);
-      if (tokenString) {
-        const token: AuthToken = JSON.parse(tokenString);
-        if (new Date().getTime() < token.expiresAt) {
-          setIsAuthenticated(true);
-        } else {
-          localStorage.removeItem(AUTH_TOKEN_KEY);
-          setIsAuthenticated(false);
-        }
-      } else {
-        setIsAuthenticated(false);
+      // Remove legacy insecure localStorage token if present
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('admin_auth_token');
       }
+
+      const res = await fetch('/api/admin', {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      setIsAuthenticated(res.ok);
     } catch (error) {
-      console.error("Failed to parse auth token:", error);
+      console.error('Failed to verify auth session:', error);
       setIsAuthenticated(false);
-      localStorage.removeItem(AUTH_TOKEN_KEY);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
   useEffect(() => {
     checkAuth();
-    window.addEventListener('storage', checkAuth);
-    return () => {
-      window.removeEventListener('storage', checkAuth);
-    };
   }, [checkAuth]);
 
-  // Login verifies credentials against the Admin collection in MongoDB using email + password
+  // Login verifies credentials against MongoDB and receives an HttpOnly signed session cookie
   const login = async (email?: string, password?: string): Promise<boolean> => {
     try {
       const res = await fetch('/api/admin', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
@@ -57,25 +45,27 @@ export function useAuth() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        const expirationTime = new Date().getTime() + 5 * 24 * 60 * 60 * 1000; // 5 days
-        const token: AuthToken = {
-          token: 'admin-auth-token',
-          expiresAt: expirationTime,
-        };
-        localStorage.setItem(AUTH_TOKEN_KEY, JSON.stringify(token));
         setIsAuthenticated(true);
         return true;
       }
       return false;
     } catch (error) {
-      console.error("Login failed:", error);
+      console.error('Login failed:', error);
       return false;
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem(AUTH_TOKEN_KEY);
-    setIsAuthenticated(false);
+  const logout = async () => {
+    try {
+      await fetch('/api/admin', {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Logout failed:', error);
+    } finally {
+      setIsAuthenticated(false);
+    }
   };
 
   return { isAuthenticated, isLoading, login, logout };

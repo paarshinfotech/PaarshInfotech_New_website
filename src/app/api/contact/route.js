@@ -1,10 +1,14 @@
 import _db from "../../../lib/utils/db";
 import ContactModel from "../../../../models/Contact.model";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 // Establish MongoDB connection once at startup
 _db();
 
-export async function GET() {
+export async function GET(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const contacts = await ContactModel.find().sort({ date: -1 }).lean();
     return new Response(JSON.stringify(contacts), {
@@ -60,6 +64,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id, status } = data;
@@ -108,6 +115,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
 

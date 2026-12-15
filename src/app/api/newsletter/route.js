@@ -1,9 +1,13 @@
 import _db from "../../../lib/utils/db";
 import NewsletterModel from "../../../../models/Newsletter.model";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 _db();
 
-export async function GET() {
+export async function GET(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
     try {
         const subscribers = await NewsletterModel.find().sort({ subscribedAt: -1 }).lean();
         return new Response(JSON.stringify(subscribers), {
@@ -72,6 +76,9 @@ export async function POST(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
     try {
         const { _id } = await request.json();
 

@@ -4,6 +4,7 @@ import SiteImageModel from "../../../../models/SiteImage.model";
 import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 
 
+import { requireAdmin } from "../../../lib/utils/auth";
 // Establish MongoDB connection
 _db();
 
@@ -24,6 +25,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { page, section, alt, hint, imageUrl } = data;
@@ -69,6 +73,9 @@ export async function POST(request) {
 
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id, alt, hint, imageUrl } = data;
@@ -127,6 +134,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
 

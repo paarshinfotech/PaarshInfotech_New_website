@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import _db from "../../../lib/utils/db";
 import GalleryCategoryModel from "../../../../models/GalleryCategory.model";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function GET() {
@@ -14,6 +15,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const newCategory = new GalleryCategoryModel(body);
@@ -25,6 +29,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id, ...updateData } = await request.json();
     const updatedCategory = await GalleryCategoryModel.findByIdAndUpdate(_id, updateData, { new: true, runValidators: true });
@@ -38,6 +45,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     const deletedCategory = await GalleryCategoryModel.findByIdAndDelete(_id);

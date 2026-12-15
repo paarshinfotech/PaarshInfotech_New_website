@@ -3,6 +3,7 @@ import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 import CultureMomentModel from "../../../../models/CultureMoment.model";
 import path from "path";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 // Establish MongoDB connection
 _db();
 
@@ -30,6 +31,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { imageBase64, alt, order, isActive } = data;
@@ -69,6 +73,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id, imageBase64, alt, order, isActive } = data;
@@ -109,6 +116,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id } = data;
@@ -141,6 +151,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { moments } = data;

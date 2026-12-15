@@ -4,6 +4,7 @@ import _db from "../../../lib/utils/db";
 import ServiceModel from "../../../../models/Service.model";
 import { uploadBase64 } from "../../../lib/utils/upload";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 // Mock uploadBase64 function (replace with actual implementation)
 
 await _db();
@@ -35,6 +36,9 @@ const ensureArrayOfStrings = (value, fieldName) => {
 };
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     console.log("Received POST request data:", JSON.stringify(data, null, 2));
@@ -205,6 +209,9 @@ export async function GET(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     console.log("Received PUT request data:", JSON.stringify(data, null, 2));
@@ -390,6 +397,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { id } = await request.json();
 

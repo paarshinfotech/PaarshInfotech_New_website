@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import _db from '../../../lib/utils/db';
 import InternshipType from '../../../../models/InternshipType.model';
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 // Helper function to convert text to Title Case
@@ -28,6 +29,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     
@@ -45,6 +49,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const { _id, ...updateData } = body;
@@ -74,6 +81,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

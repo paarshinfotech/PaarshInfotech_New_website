@@ -3,7 +3,7 @@ import { add } from "date-fns";
 
 export const api = createApi({
   reducerPath: "api",
-  baseQuery: fetchBaseQuery({ baseUrl: "/api" }), // Adjust if your API is elsewhere
+  baseQuery: fetchBaseQuery({ baseUrl: "/api", credentials: "include" }), // Adjust if your API is elsewhere
   tagTypes: [
     "Post",
     "User",

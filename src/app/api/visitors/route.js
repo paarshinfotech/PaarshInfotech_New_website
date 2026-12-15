@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import _db from '../../../lib/utils/db';
+import { requireAdmin } from "../../../lib/utils/auth";
 const Visitor = require('../../../../models/Visitor.model');
 
 // Helper function to detect device type from user agent
@@ -117,6 +118,9 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     await _db();
     const { searchParams } = new URL(request.url);
@@ -202,6 +206,9 @@ export async function GET(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     await _db();
     const { searchParams } = new URL(request.url);

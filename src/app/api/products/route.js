@@ -4,9 +4,13 @@ import _db from "../../../lib/utils/db"; // Adjust path to your db connection
 import ProductModel from "../../../../models/Product.model"; // Adjust path to your model
 import { uploadBase64 } from "../../../lib/utils/upload";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const {
@@ -121,6 +125,9 @@ export async function GET(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const {
@@ -254,6 +261,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
 

@@ -2,9 +2,13 @@ import { NextResponse } from 'next/server';
 import _db from '../../../lib/utils/db';
 import Registration from '../../../../models/Registration.model';
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function GET(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get('page') || '1');

@@ -113,17 +113,15 @@ export function AdminSidebar() {
   const isExcellenceCenterSectionOpen = pathname.startsWith("/admin/excellence-center");
   const isInternshipSectionOpen = pathname.startsWith("/admin/registrations") || pathname.startsWith("/admin/internship-settings");
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setIsLoggingOut(true);
-    setTimeout(() => {
-      logout();
-      toast({
-        title: "Logged Out Successfully",
-        description: "You have been logged out of the admin panel.",
-      });
-      router.push('/admin/login');
-      setIsLoggingOut(false);
-    }, 1000);
+    await logout();
+    toast({
+      title: "Logged Out Successfully",
+      description: "You have been logged out of the admin panel.",
+    });
+    router.push('/admin/login');
+    setIsLoggingOut(false);
   };
 
   const NavLink = ({

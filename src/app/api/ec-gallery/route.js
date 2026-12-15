@@ -3,6 +3,7 @@ import _db from "../../../lib/utils/db";
 import ECGalleryItemModel from "../../../../models/ECGalleryItem.model";
 import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 const GALLERY_DIR = "ec-gallery";
@@ -17,6 +18,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { imageBase64, ...body } = await request.json();
     if (imageBase64) {
@@ -35,6 +39,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id, imageBase64, ...updateData } = await request.json();
     if (imageBase64) {
@@ -54,6 +61,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     const itemToDelete = await ECGalleryItemModel.findById(_id);
@@ -69,6 +79,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { items } = await request.json();
     const updatePromises = items.map(p => 

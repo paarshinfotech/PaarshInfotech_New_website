@@ -3,6 +3,7 @@ import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 import CareerImageModel from "../../../../models/CareerImage.model";
 import { NextResponse } from "next/server";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 _db();
 
 const CAREER_DIR = "career-images";
@@ -18,6 +19,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { imageBase64, alt, hint, order } = data;
@@ -36,6 +40,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { _id, imageBase64, alt, hint, order } = data;
@@ -62,6 +69,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     if (!_id) return NextResponse.json({ success: false, error: "ID is required" }, { status: 400 });
@@ -77,6 +87,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { images } = await request.json();
     if (!images || !Array.isArray(images)) {

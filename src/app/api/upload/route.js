@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import _db from '../../../lib/utils/db';
 import File from '../../../../models/File.model';
 import { uploadFile } from '../../../lib/utils/upload';
+import { requireAdmin } from '../../../lib/utils/auth';
+
+const PUBLIC_UPLOAD_CATEGORIES = new Set(['resume', 'payment']);
 
 await _db();
 
@@ -11,6 +14,11 @@ export async function POST(request) {
     const file = formData.get('file');
     const rawCategory = formData.get('category');
     const category = typeof rawCategory === 'string' && rawCategory.trim() ? rawCategory.trim() : 'other';
+
+    if (!PUBLIC_UPLOAD_CATEGORIES.has(category.toLowerCase())) {
+      const unauthorized = await requireAdmin(request);
+      if (unauthorized) return unauthorized;
+    }
 
     if (!file) {
       return NextResponse.json(

@@ -4,9 +4,13 @@ import _db from "../../../lib/utils/db"; // Adjust path to your db connection
 import TestimonialModel from "../../../../models/Testimonial.model"; // Adjust path to your model
 import { uploadBase64 } from "../../../lib/utils/upload";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     let { quote, name, title, avatarBase64, type, published } = data;
@@ -96,6 +100,9 @@ export async function GET(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     let { _id, quote, name, title, avatarBase64, type, published } = data;
@@ -152,6 +159,9 @@ export async function PATCH(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");

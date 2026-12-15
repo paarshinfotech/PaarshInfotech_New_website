@@ -1,6 +1,7 @@
 import _db from "../../../lib/utils/db";
 import JobModel from "../../../../models/Job.model";
 import ApplicantModel from "../../../../models/Applicant.model";
+import { getAdminSession, requireAdmin } from "../../../lib/utils/auth";
 
 // Establish MongoDB connection once at startup
 _db();
@@ -11,6 +12,14 @@ export async function GET(request) {
     const populateApplicants =
       url.searchParams.get("populateApplicants") === "true";
     const id = url.searchParams.get("id");
+    const isAdmin = Boolean(await getAdminSession(request));
+
+    if (populateApplicants && !isAdmin) {
+      return new Response(JSON.stringify({ success: false, error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     let query;
     if (id) {
@@ -23,7 +32,12 @@ export async function GET(request) {
       query.populate("applicants");
     }
 
-    const result = await query.lean();
+    let result = await query.lean();
+    if (!isAdmin && result) {
+      result = Array.isArray(result)
+        ? result.map((job) => ({ ...job, applicants: [] }))
+        : { ...result, applicants: [] };
+    }
     return new Response(JSON.stringify(result), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -38,6 +52,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const {
@@ -97,6 +114,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const {
@@ -166,6 +186,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import _db from "../../../lib/utils/db";
 import WorkshopModel from "../../../../models/Workshop.model";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 export async function GET() {
@@ -14,6 +15,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const body = await request.json();
     const maxOrder = await WorkshopModel.find().sort({ order: -1 }).limit(1);
@@ -27,6 +31,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id, ...updateData } = await request.json();
     const updatedWorkshop = await WorkshopModel.findByIdAndUpdate(_id, updateData, { new: true, runValidators: true });
@@ -40,6 +47,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     const deletedWorkshop = await WorkshopModel.findByIdAndDelete(_id);
@@ -53,6 +63,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
     try {
       const { workshops } = await request.json();
       const updatePromises = workshops.map(p => 

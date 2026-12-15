@@ -3,6 +3,7 @@ import _db from "../../../lib/utils/db";
 import MediaHeroModel from "../../../../models/MediaHero.model";
 import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 // Establish MongoDB connection
 _db();
 
@@ -22,6 +23,9 @@ export async function GET() {
 
 // POST: Create or update the media hero image
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const data = await request.json();
     const { alt, hint, imageUrl } = data; // imageUrl is base64

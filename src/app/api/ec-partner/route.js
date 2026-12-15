@@ -4,6 +4,7 @@ import PartnerModel from "../../../../models/Partner.model";
 import { uploadBase64, deleteFile } from "../../../lib/utils/upload";
 import path from "path";
 
+import { requireAdmin } from "../../../lib/utils/auth";
 await _db();
 
 const PARTNER_DIR = "partners";
@@ -18,6 +19,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { logoBase64, ...body } = await request.json();
     if (logoBase64) {
@@ -36,6 +40,9 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id, logoBase64, ...updateData } = await request.json();
     if (logoBase64) {
@@ -55,6 +62,9 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { _id } = await request.json();
     const partnerToDelete = await PartnerModel.findById(_id);
@@ -70,6 +80,9 @@ export async function DELETE(request) {
 }
 
 export async function PATCH(request) {
+  const unauthorized = await requireAdmin(request);
+  if (unauthorized) return unauthorized;
+
   try {
     const { partners } = await request.json();
     const updatePromises = partners.map(p => 
