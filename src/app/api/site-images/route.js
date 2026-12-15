@@ -34,11 +34,27 @@ export async function POST(request) {
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
+
+    const safeIdentifierPattern = /^[a-zA-Z0-9 _-]{1,64}$/;
+    if (
+      typeof page !== "string" ||
+      typeof section !== "string" ||
+      !safeIdentifierPattern.test(page) ||
+      !safeIdentifierPattern.test(section)
+    ) {
+      return new Response(
+        JSON.stringify({ error: "Invalid page or section identifier" }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
     
     // Upload image
     const uploadedUrl = await uploadBase64(imageUrl, section);
     if (!uploadedUrl) {
-      throw new Error("Failed to upload image");
+      return new Response(
+        JSON.stringify({ error: "Invalid or unsupported image file" }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     const newImage = new SiteImageModel({
@@ -95,7 +111,10 @@ export async function PUT(request) {
       // Upload new image
       const newUrl = await uploadBase64(imageUrl, imageToUpdate.section);
       if (!newUrl) {
-        throw new Error("Failed to upload new image");
+        return new Response(
+          JSON.stringify({ error: "Invalid or unsupported image file" }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
       }
       finalImageUrl = newUrl;
     }
